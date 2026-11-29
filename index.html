@@ -2846,19 +2846,6 @@
     <!-- Mode 1: Text / Speech-to-Text -->
     <div id="modeTextSection">
       <textarea id="mText" placeholder="یہاں پیغام یا جواب لکھیں، یا مائیک دبا کر بولیں…"></textarea>
-      
-      <div class="quick-phrases" id="modalPhrases">
-        <button type="button" class="q-chip" data-text="جی، دے دیں">جی، دے دیں</button>
-        <button type="button" class="q-chip" data-text="نہیں، نہ دیں">نہیں، نہ دیں</button>
-        <button type="button" class="q-chip" data-text="کیا میں اس کو دو ہفتے کی دے دوں؟">کیا دو ہفتے کی دے دوں؟</button>
-        <button type="button" class="q-chip" data-text="ایک ہفتے کی دوا دے دیں">ایک ہفتے کی دوا</button>
-        <button type="button" class="q-chip" data-text="دو ہفتے کی دوا دے دیں">دو ہفتے کی دوا</button>
-        <button type="button" class="q-chip" data-text="ڈاکٹر صاحب سے پوچھ کر بتاتا ہوں">ڈاکٹر سے پوچھیں</button>
-        <button type="button" class="q-chip" data-text="ایک منٹ رکیں">ایک منٹ رکیں</button>
-        <button type="button" class="q-chip" data-text="مریض کو اوپر بھیج دیں">مریض کو اوپر بھیجیں</button>
-        <button type="button" class="q-chip" data-text="دوا تیار ہے">دوا تیار ہے</button>
-        <button type="button" class="q-chip" data-text="بھائی ٹوکن نمبر ">ٹوکن نمبر</button>
-      </div>
 
       <div id="micHint"></div>
       <div style="display:flex;justify-content:center;margin:4px 0 8px">
@@ -5509,25 +5496,6 @@
     tm.className = "tm";
     tm.textContent = timeStr(m.time) + (m.editedAt ? " (ترمیم شدہ)" : "");
     el.appendChild(tm);
-
-    // 1-Click Fast Reply Pills (locked for broadcast announcements)
-    if(!isMine && !isBroadcast){
-      const quickRow = document.createElement("div");
-      quickRow.className = "quick-reply-row";
-      const quickResponses = ["جی، دے دیں", "نہیں، نہ دیں", "ایک منٹ رکیں", "ڈاکٹر سے پوچھیں"];
-      quickResponses.forEach(rText => {
-        const pBtn = document.createElement("button");
-        pBtn.type = "button";
-        pBtn.className = "q-reply-pill";
-        pBtn.textContent = rText;
-        pBtn.onclick = (e) => {
-          e.stopPropagation();
-          quickSendReply(targetPerson, rText, m);
-        };
-        quickRow.appendChild(pBtn);
-      });
-      el.appendChild(quickRow);
-    }
 
     // Action buttons row
     const actions = document.createElement("div");
