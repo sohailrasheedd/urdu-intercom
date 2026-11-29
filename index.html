@@ -472,9 +472,6 @@
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed rgba(239, 68, 68, 0.35);
     background: rgba(239, 68, 68, 0.05);
     border-radius: 8px;
     padding: 8px 10px;
@@ -728,7 +725,7 @@
   .btn-super:hover{background:#6d28d9}
   .logout-top{border:0;background:#dc2626;color:#fff;border-radius:10px;padding:6px 12px;font-family:var(--font-urdu-body);font-size:.88rem;font-weight:700;cursor:pointer;line-height:1.4;letter-spacing:0;min-height:38px}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:1300px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;width:100%;max-width:1300px;margin:16px auto 0;flex-shrink:0}
   
   /* Single person mode for individual upstairs receiver */
   .grid.single-mode{display:flex;justify-content:center;align-items:flex-start;max-width:850px;margin:0 auto}
@@ -755,7 +752,7 @@
   .pin-pill:active{transform:scale(.95)}
   .pin-pill.pin-add{background:#334155;color:#93c5fd;font-weight:700}
 
-  .msgs{padding:10px;display:flex;flex-direction:column;gap:10px;min-height:50px}
+  .msgs{padding:10px;display:flex;flex-direction:column;gap:10px;min-height:50px;max-height:300px;overflow-y:auto}
   .empty{color:var(--muted);text-align:center;font-family:var(--font-urdu-body);font-size:1.05rem;line-height:var(--lh-urdu-body);padding:18px 0;letter-spacing:0}
   
   /* ---------- Two-Way Chat Messages ---------- */
@@ -1210,7 +1207,7 @@
   /* ---------- Responsive Media Queries ---------- */
   @media (max-width: 768px) {
     #app{padding:6px 8px 60px 8px}
-    .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;flex:1;min-height:0;overflow-y:auto}
+    .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;width:100%;flex:0 0 auto;min-height:auto;overflow-y:visible}
     .top-nav{padding:6px 10px;gap:6px;margin-bottom:6px}
     .tools{
       left:auto;
@@ -1946,6 +1943,36 @@
   .wa-input-btn:active{ transform: scale(.92); }
   .wa-mic-btn{ background: #2a3942; color: #aebac1; }
   .wa-mic-btn:hover{ color: #25d366; }
+  .wa-stt-btn{ background: #2a3942; color: #aebac1; }
+  .wa-stt-btn:hover{ color: #60a5fa; }
+  .wa-stt-btn.listening{
+    background: #dc2626;
+    color: #fff;
+    animation: urgentPulse 1s infinite;
+  }
+  .wa-stt-status-bar{
+    background: #182229;
+    border-top: 1px solid #2a3942;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: .88rem;
+    color: #93c5fd;
+  }
+  .wa-stt-status-bar.hidden{ display: none !important; }
+  .wa-stt-lang-btn{
+    background: #2a3942;
+    color: #e2e8f0;
+    border: 1px solid #3b4a54;
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: .8rem;
+    cursor: pointer;
+    font-family: var(--font-urdu-body);
+  }
+  .wa-stt-lang-btn:hover{ background: #3b4a54; }
 
   .wa-record-banner{
     flex: 1;
@@ -2633,18 +2660,10 @@
       <div class="token-panel-col token-col-left">
         <!-- Upcoming Tokens List with "Call Now (Urgent)" -->
         <div class="token-upcoming-box" id="adminUpcomingBox">
-          <div class="upcoming-title">
-            <span data-i18n="upcomingTitle">📋 اگلے آنے والے ۴ ٹوکن (Next 4 in Queue):</span>
-            <span style="font-size:.78rem;color:var(--muted)" data-i18n="upcomingSub">ارجنٹ بلانے کے لیے بٹن دبائیں</span>
-          </div>
-          <div class="upcoming-chips" id="adminUpcomingChips">
-            <span style="color:var(--muted);font-size:.88rem" data-i18n="noUpcoming">قطار میں کوئی ٹوکن باقی نہیں</span>
-          </div>
-
           <!-- Call ANY Token Urgently -->
           <div class="token-custom-urgent-bar">
             <div style="font-size:.86rem;font-weight:700;color:#fca5a5;display:flex;align-items:center;gap:6px">
-              <span data-i18n="customUrgentTitle">🚨 کسی بھی دوسرے نمبر کو ارجنٹ بلائیں:</span>
+              <span data-i18n="customUrgentTitle">🚨 کسی بھی نمبر کو ارجنٹ بلائیں:</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <input type="number" id="inputCustomUrgentNum" class="token-total-input" min="1" max="500" placeholder="ٹوکن نمبر مثلاً 59" data-i18n-ph="customUrgentPh" style="width:140px;height:36px;padding:4px 8px;font-size:0.92rem">
@@ -2693,7 +2712,7 @@
     <div class="staff-outside-chips" id="staffOutsideChips"></div>
   </div>
 
-  <div class="grid hidden" id="grid"></div>
+  <div class="grid" id="grid"></div>
 
   <div class="app-footer">Powered by Sohail Rasheed</div>
 
@@ -2749,9 +2768,16 @@
         </label>
       </div>
 
+      <!-- Voice-to-Text Live Status Bar -->
+      <div id="waSttStatusBar" class="wa-stt-status-bar hidden">
+        <span id="waSttStatusText">🎙️ سن رہا ہوں (اردو)… بولیں</span>
+        <button type="button" id="waSttLangBtn" class="wa-stt-lang-btn" title="زبان تبدیل کریں">زبان: اردو (PK)</button>
+      </div>
+
       <!-- Input Bar -->
       <div class="wa-input-bar" id="waInputBar">
-        <button type="button" id="waMicBtn" class="wa-input-btn wa-mic-btn" title="Voice Note">🎙️</button>
+        <button type="button" id="waMicBtn" class="wa-input-btn wa-mic-btn" title="صوتی پیغام (Voice Note)">🎙️</button>
+        <button type="button" id="waSttBtn" class="wa-input-btn wa-stt-btn" title="آواز سے لکھیں (Voice to Text)">🗣️</button>
         <div id="waRecordBanner" class="wa-record-banner hidden">
           <span class="wa-record-indicator">🔴</span>
           <span id="waRecordTimer" class="wa-record-timer">00:00</span>
@@ -3800,7 +3826,7 @@
 
   // Admin Permissions configured by Superadmin
   let adminPermissions = {
-    allowedPeople: ["sohail", "abrar", "ahmedraza", "bapu"],
+    allowedPeople: ["sohail", "bapu"],
     showPinnedPills: true,
     showHistoryBtn: false,
     showVoiceBtn: true,
@@ -3808,16 +3834,33 @@
     autoPlayVoice: false
   };
 
-  // Pinned messages per person (Superadmin settings)
-  let pinnedMessages = {
-    "sohail": ["New Tawez de du"],
-    "abrar": ["فائل لے کر آئیں", "اوپر آ جائیں"],
-    "ahmedraza": ["مریض کو بھیج دیں"],
-    "bapu": ["Qabristan tawez"]
-  };
+  // Pinned messages per person (Superadmin settings - empty by default unless added manually)
+  let pinnedMessages = {};
 
   // Keep track of alerted messages so chime & toast alert only once
   const alertedMsgIds = new Set();
+
+  // Track messages dismissed from front card ("کام ہو گیا / صاف کریں") while preserving them in پیغامات chat
+  function getDismissedCardKey(){
+    return "intercom_dismissed_cards_" + (currentUser ? currentUser.id : "guest");
+  }
+  function getDismissedCardSet(){
+    try{
+      const raw = localStorage.getItem(getDismissedCardKey());
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    }catch(e){ return new Set(); }
+  }
+  function isCardMsgDismissed(msgKey){
+    return getDismissedCardSet().has(msgKey);
+  }
+  function dismissCardMsg(msgKey){
+    try{
+      const arr = Array.from(getDismissedCardSet());
+      if(!arr.includes(msgKey)) arr.push(msgKey);
+      localStorage.setItem(getDismissedCardKey(), JSON.stringify(arr.slice(-500)));
+    }catch(e){}
+  }
 
   // Voice playback queue for incoming voice notes
   const voicePlayQueue = [];
@@ -4359,7 +4402,16 @@
       const val = snap.val();
       if(val){
         if(Array.isArray(val.people) && val.people.length > 0) activePeople = val.people;
-        if(val.pinned && typeof val.pinned === 'object') pinnedMessages = Object.assign(pinnedMessages, val.pinned);
+        if(!val.pinnedClearedV2){
+          pinnedMessages = {};
+          try{ localStorage.removeItem(PINNED_KEY); }catch(e){}
+          if(currentUser && (currentUser.role === "superadmin" || currentUser.role === "admin")){
+            db.ref("settings/pinned").remove().catch(()=>{});
+            db.ref("settings/pinnedClearedV2").set(true).catch(()=>{});
+          }
+        } else {
+          pinnedMessages = (val.pinned && typeof val.pinned === 'object') ? val.pinned : {};
+        }
         if(val.adminPermissions && typeof val.adminPermissions === 'object') adminPermissions = Object.assign(adminPermissions, val.adminPermissions);
         if(val.passwords && typeof val.passwords === 'object') userPasswords = Object.assign(userPasswords, val.passwords);
         if(val.passwordChanged && typeof val.passwordChanged === 'object') passwordChangedFlags = Object.assign(passwordChangedFlags, val.passwordChanged);
@@ -4718,10 +4770,12 @@
         g.appendChild(d);
       });
     } else if(currentUser.role === "admin"){
+      g.classList.remove("hidden");
       g.classList.remove("single-mode");
       g.classList.remove("staff-view");
       const allowed = Array.isArray(adminPermissions.allowedPeople) ? adminPermissions.allowedPeople : activePeople.map(x=>x.id);
-      const visibleList = activePeople.filter(p => allowed.includes(p.id));
+      const adminQuickIds = ["bapu", "sohail"];
+      const visibleList = activePeople.filter(p => adminQuickIds.includes(p.id) && allowed.includes(p.id));
       if(visibleList.length === 0){
         g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);font-size:1.2rem">سپر ایڈمن نے ابھی آپ کے لیے کوئی کارڈ تفویض نہیں کیا۔</div>';
       } else {
@@ -4731,51 +4785,17 @@
         });
       }
     } else {
-      // Normal User Screen: Single Vertical Column (Section 1 on top, Section 2 below)
-      g.classList.remove("single-mode");
-      g.classList.add("staff-view");
-
-      // Section 1: Heading directly above Admin inbox card
-      const sec1 = document.createElement("div");
-      sec1.className = "staff-section staff-admin-section";
-
-      const adminTitle = document.createElement("div");
-      adminTitle.className = "user-section-title";
-      adminTitle.textContent = "📬 ایڈمن کی طرف سے پیغامات";
-      sec1.appendChild(adminTitle);
-
-      const inboxWrap = document.createElement("div");
-      inboxWrap.className = "user-inbox-wrap";
+      // Normal Users: hide grid when empty; show single incoming-message card on main screen when messages arrive
+      g.classList.add("hidden");
+      g.classList.add("single-mode");
+      g.classList.remove("staff-view");
       const ownPerson = activePeople.find(p => p.id === currentUser.id) || {
         id: currentUser.id,
         name: currentUser.name,
-        color: currentUser.color || "#1e88e5"
+        color: currentUser.color || "#2563eb"
       };
       const ownCard = createPersonCard(ownPerson, true);
-      inboxWrap.appendChild(ownCard);
-      sec1.appendChild(inboxWrap);
-      g.appendChild(sec1);
-
-      // Section 2: Heading directly above Peer Contact Cards
-      const contacts = activePeople.filter(p => p.id !== currentUser.id && p.id !== 'admin' && p.id !== 'superadmin');
-      if(contacts.length > 0){
-        const sec2 = document.createElement("div");
-        sec2.className = "staff-section staff-peers-section";
-
-        const contactTitle = document.createElement("div");
-        contactTitle.className = "user-section-title";
-        contactTitle.textContent = "👥 دیگر افراد کو پیغام بھیجیں";
-        sec2.appendChild(contactTitle);
-
-        const contactsGrid = document.createElement("div");
-        contactsGrid.className = "user-contacts-grid";
-        contacts.forEach(contact => {
-          const cCard = createPersonCard(contact, false);
-          contactsGrid.appendChild(cCard);
-        });
-        sec2.appendChild(contactsGrid);
-        g.appendChild(sec2);
-      }
+      g.appendChild(ownCard);
     }
   }
 
@@ -4815,12 +4835,13 @@
       d.appendChild(newAdminMsgBtn);
     }
 
-    // Pinned messages section (Shown only on Admin cards, NOT on peer contact cards)
+    // Pinned messages section (Shown only if user has manually added pins, or Super Admin + پن button)
     const isSuper = currentUser.role === "superadmin";
     const isAdmin = currentUser.role === "admin";
-    const showPins = (isSuper || (isAdmin && adminPermissions.showPinnedPills !== false)) && !isInboxCard;
+    const pins = Array.isArray(pinnedMessages[p.id]) ? pinnedMessages[p.id] : [];
+    const showPins = (isSuper || (isAdmin && adminPermissions.showPinnedPills !== false && pins.length > 0)) && !isInboxCard;
 
-    if(showPins){
+    if(showPins && (pins.length > 0 || isSuper)){
       const pinsBox = document.createElement("div");
       pinsBox.className = "card-pins";
       pinsBox.id = "pins_" + p.id;
@@ -4832,7 +4853,6 @@
 
       const pinsRow = document.createElement("div");
       pinsRow.className = "pins-row";
-      const pins = pinnedMessages[p.id] || ["پیناڈول دے دو", "ایک ہفتے کی دوا", "اوپر آ جائیں"];
       pins.forEach(txt => {
         const pillBtn = document.createElement("button");
         pillBtn.type = "button";
@@ -4890,6 +4910,10 @@
     let emp = list.querySelector(".empty");
     if(n === 0 && !emp){ list.innerHTML = '<div class="empty">کوئی پیغام نہیں</div>'; }
     if(n > 0 && emp) emp.remove();
+    if(currentUser && currentUser.role === "user" && id === currentUser.id){
+      const g = $("grid");
+      if(g) g.classList.toggle("hidden", n === 0);
+    }
   }
 
   function isToday(ts){
@@ -5386,6 +5410,7 @@
   function displayMessageOnCard(key, m){
     if(!m) return;
     activeMessagesMap[key] = m;
+    if(isCardMsgDismissed(key)) return;
     const kind = m.kind || "thread"; // legacy defaults to thread
     const isFromAdmin = (m.from === "admin" || m.from === "superadmin");
     const isMine = (m.from === currentUser.id);
@@ -5410,15 +5435,11 @@
         if(m.to !== currentUser.id && m.from !== currentUser.id) return;
         cardId = "p_" + currentUser.id;
       } else if(kind === "peer"){
-        // Peer message:
+        // Peer message: incoming shows on user's main-screen inbox card; outgoing stays in پیغامات chat
         if(m.to === currentUser.id && m.from !== currentUser.id){
-          // Incoming: appears on the card of sender (from)
-          cardId = "p_" + m.from;
-        } else if(m.from === currentUser.id && m.to !== currentUser.id){
-          // Outgoing: appears on the card of recipient (to)
-          cardId = "p_" + m.to;
+          cardId = "p_" + currentUser.id;
         } else {
-          return; // not for this user
+          return;
         }
       }
     }
@@ -5430,14 +5451,7 @@
     if(!list) return;
     if($("m_" + key)) return; // already rendered
 
-    // Auto-archiving older messages applies ONLY to admin-sent thread messages
-    if(kind === "thread" && isFromAdmin && !isBroadcast){
-      list.querySelectorAll(".msg").forEach(oldEl => {
-        if(oldEl.id !== "m_" + key){
-          oldEl.remove();
-        }
-      });
-    }
+    // Preserve all older messages on the card so users can scroll & re-read/edit them
 
     const senderName = m.fromName || (isFromAdmin ? "ایڈمن" : (activePeople.find(x => x.id === m.from)?.name || m.from));
     
@@ -5493,7 +5507,7 @@
     // Timestamp
     const tm = document.createElement("div");
     tm.className = "tm";
-    tm.textContent = timeStr(m.time);
+    tm.textContent = timeStr(m.time) + (m.editedAt ? " (ترمیم شدہ)" : "");
     el.appendChild(tm);
 
     // 1-Click Fast Reply Pills (locked for broadcast announcements)
@@ -5545,7 +5559,7 @@
 
       actions.appendChild(clearBtn);
     } else {
-      // OUTGOING message: "مزید جواب" + "پیغام واپس لیں"
+      // OUTGOING message: "مزید جواب" + "✏️ ترمیم" (if text) + "پیغام واپس لیں"
       const replyBtn = document.createElement("button");
       replyBtn.className = "btn-reply";
       replyBtn.style.background = "#334155";
@@ -5553,6 +5567,74 @@
       replyBtn.onclick = () => {
         openModal(targetPerson, m);
       };
+      actions.appendChild(replyBtn);
+
+      if(!m.hasAudio){
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn-reply";
+        editBtn.style.background = "#0284c7";
+        editBtn.textContent = "✏️ ترمیم";
+        editBtn.onclick = () => {
+          if(el.querySelector(".inline-edit-box")) return;
+          const editWrap = document.createElement("div");
+          editWrap.className = "inline-edit-box";
+          editWrap.style.cssText = "margin-top:8px;display:flex;flex-direction:column;gap:6px";
+
+          const ta = document.createElement("textarea");
+          ta.value = t.textContent || "";
+          ta.rows = 2;
+          ta.style.cssText = "width:100%;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#f8fafc;padding:6px 8px;font-family:var(--font-urdu-body);font-size:1rem;resize:vertical";
+
+          const btnRow = document.createElement("div");
+          btnRow.style.cssText = "display:flex;gap:6px;justify-content:flex-end";
+
+          const saveEditBtn = document.createElement("button");
+          saveEditBtn.type = "button";
+          saveEditBtn.className = "btn-reply";
+          saveEditBtn.style.background = "#16a34a";
+          saveEditBtn.textContent = "محفوظ کریں";
+
+          const cancelEditBtn = document.createElement("button");
+          cancelEditBtn.type = "button";
+          cancelEditBtn.className = "btn-cancel";
+          cancelEditBtn.textContent = "منسوخ";
+
+          cancelEditBtn.onclick = () => editWrap.remove();
+          saveEditBtn.onclick = async () => {
+            const newText = ta.value.trim();
+            if(!newText){
+              toast("پیغام خالی نہیں ہو سکتا");
+              return;
+            }
+            const editedAt = Date.now();
+            t.textContent = newText;
+            m.text = newText;
+            m.editedAt = editedAt;
+            tm.textContent = timeStr(m.time) + " (ترمیم شدہ)";
+            if(activeMessagesMap[key]){
+              activeMessagesMap[key].text = newText;
+              activeMessagesMap[key].editedAt = editedAt;
+            }
+            editWrap.remove();
+            if(isFirebaseConfigured && db){
+              try{
+                await db.ref("messages/" + key).update({ text: newText, editedAt });
+              }catch(err){
+                console.warn("Edit message error:", err);
+                toast("ترمیم محفوظ کرنے میں خرابی ہوئی");
+                return;
+              }
+            }
+            toast("پیغام میں ترمیم کر دی گئی");
+          };
+
+          btnRow.append(saveEditBtn, cancelEditBtn);
+          editWrap.append(ta, btnRow);
+          el.appendChild(editWrap);
+          ta.focus();
+        };
+        actions.appendChild(editBtn);
+      }
 
       const cancelBtn = document.createElement("button");
       cancelBtn.className = "btn-cancel";
@@ -5561,15 +5643,16 @@
         handleCancelMessage(key, m);
       };
 
-      actions.append(replyBtn, cancelBtn);
+      actions.appendChild(cancelBtn);
     }
 
     el.appendChild(actions);
     list.appendChild(el);
+    list.scrollTop = list.scrollHeight;
     refreshPerson(cardId.replace("p_", ""));
 
     // Deduplicated sound chime and toast (Task E)
-    if(ready && !isMine && !alertedMsgIds.has(key)){
+    if(ready && !isMine && !alertedMsgIds.has(key) && isIncomingForMe(m)){
       alertedMsgIds.add(key);
       const isReply = (currentUser.role === "admin" || currentUser.role === "superadmin") && (m.from !== "admin" && m.from !== "superadmin");
       chime(isReply);
@@ -5845,6 +5928,12 @@
 
   /* ---------- Unified Messaging Engine & Listeners ---------- */
   function handleClearMessage(key, m){
+    dismissCardMsg(key);
+
+    const el = $("m_" + key);
+    const cardPid = (el && el.closest(".person")) ? el.closest(".person").id.slice(2) : ((currentUser && currentUser.role === "user") ? currentUser.id : m.to);
+    removeMessageFromCard(key, cardPid);
+
     const histData = {
       id: key,
       voiceId: key,
@@ -5867,18 +5956,9 @@
         ...histData,
         clearedAt: firebase.database.ServerValue.TIMESTAMP
       }).catch(() => {});
-      if(currentUser && currentUser.role === "superadmin"){
-        db.ref("messages").child(key).remove().catch(() => {});
-      } else {
-        removeMessageFromCard(key, m.to);
-      }
-      // Note: Voice audio in db.ref("voice").child(key) is preserved for Super User playback
-      toast("پیغام صاف کر دیا گیا");
-    } else {
-      fetch('/api/messages/' + encodeURIComponent(key), { method: 'DELETE' })
-        .then(() => removeMessageFromCard(key, m.to))
-        .catch(() => removeMessageFromCard(key, m.to));
     }
+
+    toast("سامنے اسکرین سے صاف کر دیا گیا — پیغامات چیٹ میں محفوظ ہے");
   }
 
   function handleCancelMessage(key, m){
@@ -5960,8 +6040,7 @@
         }
 
         // Deduplicated sound chime and toast for incoming messages
-        const isMine = currentUser && (m.from === currentUser.id);
-        if(!isMine && ready && !alertedMsgIds.has(snapKey)){
+        if(isIncomingForMe(m) && ready && !alertedMsgIds.has(snapKey)){
           alertedMsgIds.add(snapKey);
           const isReply = (currentUser.role === "admin" || currentUser.role === "superadmin") && (m.from !== "admin" && m.from !== "superadmin");
           chime(isReply);
@@ -5988,6 +6067,13 @@
       function handleChangedMessage(snapKey, m){
         if(!m) return;
         activeMessagesMap[snapKey] = m;
+        const cardMsgEl = $("m_" + snapKey);
+        if(cardMsgEl){
+          const textEl = cardMsgEl.querySelector(".t");
+          if(textEl && typeof m.text === "string") textEl.textContent = m.text;
+          const timeEl = cardMsgEl.querySelector(".tm");
+          if(timeEl) timeEl.textContent = timeStr(m.time) + (m.editedAt ? " (ترمیم شدہ)" : "");
+        }
         updateWaMessageInUI(snapKey, m);
         renderWaContacts();
       }
@@ -6885,30 +6971,6 @@
 
     if(inputTotal && document.activeElement !== inputTotal){
       inputTotal.value = data.total || "";
-    }
-
-    // 1. Upcoming Tokens Box (Next 4 tokens with "Call Now (Urgent)" button)
-    if(upcomingChips){
-      const upcoming4 = q.slice(0, 4);
-      if(upcoming4.length === 0){
-        upcomingChips.innerHTML = '<span style="color:var(--muted);font-size:.9rem">' + t("noUpcoming") + '</span>';
-      } else {
-        upcomingChips.innerHTML = "";
-        upcoming4.forEach(num => {
-          const chip = document.createElement("div");
-          chip.className = "upcoming-chip-item";
-          const tag = (data.tags && (data.tags[num] || data.tags[String(num)])) ? (data.tags[num] || data.tags[String(num)]) : "";
-          const tagPill = tag ? `<span class="token-card-tag-badge" style="font-size:0.75rem;padding:1px 6px;margin-right:6px">🏷️ ${escapeHtml(tag)}</span>` : "";
-          chip.innerHTML = `<span>${tokenWord}<strong>${num}</strong> ${tagPill}</span>`;
-          const urgBtn = document.createElement("button");
-          urgBtn.type = "button";
-          urgBtn.className = "btn-call-urgent";
-          urgBtn.innerHTML = t("btnCallUrgentNow");
-          urgBtn.onclick = () => adminCallUrgentToken(num);
-          chip.appendChild(urgBtn);
-          upcomingChips.appendChild(chip);
-        });
-      }
     }
 
     // 2. Waiting Outside Box (Admin with live timer, Call Back & Mark Complete)
@@ -8118,20 +8180,22 @@
   }
 
   function renderWaPinnedChips(person){
+    const pinnedBar = $("waPinnedBar");
     const wrap = $("waPinnedChips");
     if(!wrap) return;
     wrap.innerHTML = "";
 
-    let combined = [];
-    if(person.id === "broadcast"){
-      combined = ["اوپر آ جائیں", "ایک منٹ رکیں", "دوا تیار رکھیں", "سب متوجہ ہوں", "فوری اجلاس", "کام مکمل کر کے اوپر آئیں"];
-    } else {
-      const pins = pinnedMessages[person.id] || ["پیناڈول دے دو", "ایک ہفتے کی دوا", "اوپر آ جائیں"];
-      const quickReplies = ["جی، دے دیں", "نہیں، نہ دیں", "ایک منٹ رکیں", "ڈاکٹر سے پوچھیں"];
-      combined = [...new Set([...pins, ...quickReplies])];
+    const isBroadcastChannel = (person.id === "broadcast");
+    const isBroadcastLocked = isBroadcastChannel && !isAdminUser();
+    const pins = isBroadcastChannel ? [] : (Array.isArray(pinnedMessages[person.id]) ? pinnedMessages[person.id] : []);
+
+    if(isBroadcastLocked || pins.length === 0){
+      if(pinnedBar) pinnedBar.classList.add("hidden");
+      return;
     }
 
-    combined.forEach(txt => {
+    if(pinnedBar) pinnedBar.classList.remove("hidden");
+    pins.forEach(txt => {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "wa-chip";
@@ -8415,6 +8479,7 @@
   let isSendingWaMessage = false;
   async function sendWaTextMessage(){
     if(isSendingWaMessage) return;
+    stopWaStt();
     const input = $("waTextInput");
     const sendBtn = $("waSendBtn");
     if(!input || !activeChatPerson) return;
@@ -8425,6 +8490,7 @@
     if(sendBtn) sendBtn.disabled = true;
 
     input.value = "";
+    input.style.height = "";
     const isBroadcastMode = (activeChatPerson.id === "broadcast") || (isAdminUser() && $("waBroadcastCheckbox") && $("waBroadcastCheckbox").checked);
     if(isBroadcastMode && !isAdminUser()){
       toast("🔒 اس اعلان پر جواب دینے کی اجازت نہیں ہے");
@@ -8475,8 +8541,10 @@
   }
 
   async function startWaVoiceRecording(){
+    stopWaStt();
     initAudio();
     $("waMicBtn").classList.add("hidden");
+    if($("waSttBtn")) $("waSttBtn").classList.add("hidden");
     $("waTextInput").classList.add("hidden");
     $("waSendBtn").classList.add("hidden");
     $("waRecordBanner").classList.remove("hidden");
@@ -8493,6 +8561,7 @@
     resetVoiceRecorderUI();
     $("waRecordBanner").classList.add("hidden");
     $("waMicBtn").classList.remove("hidden");
+    if($("waSttBtn")) $("waSttBtn").classList.remove("hidden");
     $("waTextInput").classList.remove("hidden");
     $("waSendBtn").classList.remove("hidden");
     if($("waRecordTimer")) $("waRecordTimer").textContent = "00:00";
@@ -8506,6 +8575,7 @@
 
     $("waRecordBanner").classList.add("hidden");
     $("waMicBtn").classList.remove("hidden");
+    if($("waSttBtn")) $("waSttBtn").classList.remove("hidden");
     $("waTextInput").classList.remove("hidden");
     $("waSendBtn").classList.remove("hidden");
     if($("waRecordTimer")) $("waRecordTimer").textContent = "00:00";
@@ -8556,11 +8626,144 @@
     }
   }
 
+  // WhatsApp Chat Voice-to-Text (Speech-to-Text)
+  let waSttRec = null;
+  let waSttListening = false;
+  let waSttBaseText = "";
+  const waSttLangs = [
+    { code: "ur-PK", shortLabel: "زبان: اردو (PK)", hint: "اردو" },
+    { code: "ur",    shortLabel: "زبان: اردو",      hint: "اردو" },
+    { code: "en-US", shortLabel: "زبان: English",   hint: "English" }
+  ];
+  let waSttLangIdx = 0;
+
+  function autoResizeWaInput(){
+    const inp = $("waTextInput");
+    if(!inp) return;
+    inp.style.height = "auto";
+    inp.style.height = Math.min(inp.scrollHeight, 100) + "px";
+  }
+
+  function stopWaStt(){
+    waSttListening = false;
+    if(waSttRec){
+      try{ waSttRec.abort(); }catch(e){}
+      waSttRec = null;
+    }
+    if($("waSttBtn")) $("waSttBtn").classList.remove("listening");
+    if($("waSttStatusBar")) $("waSttStatusBar").classList.add("hidden");
+  }
+
+  function startWaStt(){
+    if(isRecordingVoice) return;
+    if(window.location.protocol === "file:"){
+      toast("مائیک کے لیے ایپ کو لوکل سرور یا لائیو HTTPS پر کھولیں");
+      return;
+    }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SpeechRec){
+      toast("اس براؤزر میں آواز سے لکھنا دستیاب نہیں — صوتی پیغام (🎙️) استعمال کریں");
+      return;
+    }
+    stopWaStt();
+
+    try{
+      const langObj = waSttLangs[waSttLangIdx];
+      waSttRec = new SpeechRec();
+      waSttRec.lang = langObj.code;
+      waSttRec.continuous = !isIOS;
+      waSttRec.interimResults = true;
+      waSttRec.maxAlternatives = 1;
+
+      const inp = $("waTextInput");
+      waSttBaseText = inp ? inp.value.trim() : "";
+      if(waSttBaseText) waSttBaseText += " ";
+
+      waSttRec.onstart = () => {
+        waSttListening = true;
+        if($("waSttBtn")) $("waSttBtn").classList.add("listening");
+        if($("waSttStatusText")) $("waSttStatusText").textContent = `🎙️ سن رہا ہوں (${langObj.hint})… بولیں`;
+        if($("waSttLangBtn")) $("waSttLangBtn").textContent = langObj.shortLabel;
+        if($("waSttStatusBar")) $("waSttStatusBar").classList.remove("hidden");
+      };
+
+      waSttRec.onresult = (e) => {
+        let interimText = "";
+        let finalChunk = "";
+        for(let i = e.resultIndex; i < e.results.length; ++i){
+          if(e.results[i].isFinal){
+            finalChunk += e.results[i][0].transcript;
+          } else {
+            interimText += e.results[i][0].transcript;
+          }
+        }
+        if(finalChunk){
+          waSttBaseText += (waSttBaseText && !waSttBaseText.endsWith(" ") ? " " : "") + finalChunk;
+        }
+        if(inp){
+          inp.value = waSttBaseText + (interimText ? ((waSttBaseText && !waSttBaseText.endsWith(" ") ? " " : "") + interimText) : "");
+          autoResizeWaInput();
+        }
+      };
+
+      waSttRec.onerror = (e) => {
+        console.warn("WA STT error:", e.error);
+        const errMap = {
+          "no-speech": "کوئی آواز سنائی نہیں دی — دوبارہ بولیں",
+          "not-allowed": "مائیک کی اجازت بلاک ہے — براؤزر میں Mic Allow کریں",
+          "service-not-allowed": "اس براؤزر میں آواز سے لکھنے کی سروس بند ہے",
+          "network": "انٹرنیٹ یا گوگل اسپیچ سروس سے رابطہ نہیں ہو سکا",
+          "audio-capture": "مائیکروفون نہیں ملا"
+        };
+        const msg = errMap[e.error] || ("آواز سے لکھنے میں خرابی: " + e.error);
+        stopWaStt();
+        if(e.error !== "aborted"){
+          toast(msg);
+          if($("waSttStatusBar") && $("waSttStatusText")){
+            $("waSttStatusText").textContent = "⚠️ " + msg;
+            $("waSttStatusBar").classList.remove("hidden");
+            setTimeout(() => {
+              if(!waSttListening && $("waSttStatusBar")){
+                $("waSttStatusBar").classList.add("hidden");
+              }
+            }, 4000);
+          }
+        }
+      };
+
+      waSttRec.onend = () => {
+        stopWaStt();
+      };
+
+      waSttRec.start();
+    }catch(err){
+      console.error("WA STT start error:", err);
+      toast("آواز سے لکھنا شروع نہیں ہو سکا");
+      stopWaStt();
+    }
+  }
+
   // Hook WhatsApp Buttons
   if($("chatToggleBtn")) $("chatToggleBtn").onclick = () => toggleMessenger();
-  if($("waCloseBtn")) $("waCloseBtn").onclick = () => toggleMessenger(false);
-  if($("waBackBtn")) $("waBackBtn").onclick = showWaContactList;
+  if($("waCloseBtn")) $("waCloseBtn").onclick = () => { stopWaStt(); toggleMessenger(false); };
+  if($("waBackBtn")) $("waBackBtn").onclick = () => { stopWaStt(); showWaContactList(); };
   if($("waSendBtn")) $("waSendBtn").onclick = sendWaTextMessage;
+  if($("waTextInput")) $("waTextInput").oninput = autoResizeWaInput;
+  if($("waSttBtn")) $("waSttBtn").onclick = () => {
+    if(waSttListening) stopWaStt();
+    else startWaStt();
+  };
+  if($("waSttLangBtn")) $("waSttLangBtn").onclick = (e) => {
+    e.stopPropagation();
+    waSttLangIdx = (waSttLangIdx + 1) % waSttLangs.length;
+    const langObj = waSttLangs[waSttLangIdx];
+    $("waSttLangBtn").textContent = langObj.shortLabel;
+    toast("مائیک کی زبان: " + langObj.hint);
+    if(waSttListening){
+      stopWaStt();
+      startWaStt();
+    }
+  };
   if($("waTextInput")) $("waTextInput").onkeydown = (e) => {
     if(e.key === "Enter" && !e.shiftKey){
       e.preventDefault();
@@ -9253,11 +9456,11 @@
     return result;
   }
 
-  function encodeMp3Blob(samples16, sampleRate = 16000){
+  function encodeMp3Blob(samples16, sampleRate = 24000){
     if(typeof lamejs === "undefined" || !lamejs.Mp3Encoder){
       throw new Error("lamejs is not loaded");
     }
-    const encoder = new lamejs.Mp3Encoder(1, sampleRate, 32);
+    const encoder = new lamejs.Mp3Encoder(1, sampleRate, 96);
     const mp3Data = [];
     const chunkSize = 1152;
     for(let i = 0; i < samples16.length; i += chunkSize){
@@ -9279,12 +9482,15 @@
       return false;
     }
     stopMic();
+    if(typeof stopAllVoicePlayback === "function") stopAllVoicePlayback();
     resetVoiceRecorderUI();
 
     try{
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: true,
+          channelCount: { ideal: 1 },
+          sampleRate: { ideal: 48000 },
+          echoCancellation: false,
           noiseSuppression: true,
           autoGainControl: true
         }
@@ -9293,7 +9499,7 @@
       isRecordingVoice = true;
       voiceSeconds = 0;
 
-      // Primary: Modern, robust MediaRecorder (supported natively in all modern browsers)
+      // Primary: Modern, robust MediaRecorder (high-bitrate Opus/AAC for WhatsApp-grade clarity)
       activeRecordedChunks = [];
       let mime = "";
       if(typeof MediaRecorder !== 'undefined'){
@@ -9305,14 +9511,21 @@
 
       if(typeof MediaRecorder !== 'undefined'){
         try{
-          activeMediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+          const recOpts = mime
+            ? { mimeType: mime, audioBitsPerSecond: 64000 }
+            : { audioBitsPerSecond: 64000 };
+          try{
+            activeMediaRecorder = new MediaRecorder(stream, recOpts);
+          }catch(_optErr){
+            activeMediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+          }
           recordedAudioMime = mime || 'audio/webm';
           activeMediaRecorder.ondataavailable = e => {
             if(e.data && e.data.size > 0){
               activeRecordedChunks.push(e.data);
             }
           };
-          activeMediaRecorder.start(100);
+          activeMediaRecorder.start(500);
         }catch(recErr){
           console.warn("MediaRecorder init failed, trying Web Audio fallback:", recErr);
           activeMediaRecorder = null;
@@ -9434,9 +9647,9 @@
             offset += c.length;
           });
           const inRate = (pcmContext && pcmContext.sampleRate) || 44100;
-          const downsampled = downsamplePcm(merged, inRate, 16000);
+          const downsampled = downsamplePcm(merged, inRate, 24000);
           const pcm16 = float32ToInt16(downsampled);
-          const mp3Blob = encodeMp3Blob(pcm16, 16000);
+          const mp3Blob = encodeMp3Blob(pcm16, 24000);
           finishAudioBlob(mp3Blob, "audio/mp3");
         }catch(e){
           console.warn("PCM encode error:", e);
